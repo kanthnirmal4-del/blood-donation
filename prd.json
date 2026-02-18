@@ -1,0 +1,520 @@
+{
+  "project_metadata": {
+    "project_name": "BloodConnect",
+    "project_type": "healthcare-platform",
+    "description": "A comprehensive blood donation platform that connects blood donors with recipients and blood banks, facilitating life-saving blood donations through an intuitive web application.",
+    "core_purpose": "Bridge the gap between blood donors and those in urgent need of blood transfusions by providing a centralized platform for registration, matching, and coordination.",
+    "target_audience": "Blood donors, patients/relatives seeking blood donations, hospitals, and blood banks",
+    "key_features": [
+      "Donor registration with medical history and availability",
+      "Blood type matching and compatibility checking",
+      "Emergency blood request posting and alerts",
+      "Blood bank directory with real-time inventory",
+      "Donation tracking and appointment scheduling",
+      "User dashboard with donation history and rewards"
+    ]
+  },
+  "frontend": {
+    "pages": [
+      {
+        "page_name": "Home",
+        "route": "/",
+        "show_in_nav": true,
+        "nav_order": 1,
+        "purpose": "Landing page that showcases the platform's mission and provides quick access to key features",
+        "sections": ["Hero", "Statistics", "Featured Requests", "Testimonials", "CTA"],
+        "content_notes": "Hero section with compelling headline about saving lives, animated statistics showing donations made and lives saved, carousel of urgent blood requests with patient details, donor testimonials with photos, prominent call-to-action buttons for donor registration and blood requests",
+        "data_needs": ["/api/statistics", "/api/requests/featured", "/api/testimonials"],
+        "is_protected": false
+      },
+      {
+        "page_name": "Donor Registration",
+        "route": "/register-donor",
+        "show_in_nav": true,
+        "nav_order": 2,
+        "purpose": "Allow potential donors to register with their medical information and availability",
+        "sections": ["Registration Form", "Eligibility Check", "Medical History", "Availability Calendar"],
+        "content_notes": "Multi-step form with personal details, blood type selection, medical history questionnaire, location preferences, availability calendar for donations, emergency contact information, consent forms",
+        "data_needs": ["/api/donors/register", "/api/blood-types", "/api/locations"],
+        "is_protected": false
+      },
+      {
+        "page_name": "Find Donors",
+        "route": "/find-donors",
+        "show_in_nav": true,
+        "nav_order": 3,
+        "purpose": "Search and filter registered donors based on blood type and location",
+        "sections": ["Search Filters", "Donor Results", "Map View", "Compatibility Info"],
+        "content_notes": "Advanced search with blood type filter, location-based search with radius selection, list view of matching donors with basic info, map integration showing donor locations, blood compatibility chart for different types",
+        "data_needs": ["/api/donors/search", "/api/donors/list", "/api/locations"],
+        "is_protected": false
+      },
+      {
+        "page_name": "Blood Requests",
+        "route": "/blood-requests",
+        "show_in_nav": true,
+        "nav_order": 4,
+        "purpose": "Post and view urgent blood requests from patients and hospitals",
+        "sections": ["Request Form", "Active Requests", "Emergency Alerts", "Request Status"],
+        "content_notes": "Form to post new blood requests with patient details, hospital information, required blood type and units, urgency level, list of active requests with filters, emergency requests highlighted with special indicators, real-time status updates",
+        "data_needs": ["/api/requests", "/api/requests/create", "/api/requests/active", "/api/requests/emergency"],
+        "is_protected": false
+      },
+      {
+        "page_name": "Blood Banks",
+        "route": "/blood-banks",
+        "show_in_nav": true,
+        "nav_order": 5,
+        "purpose": "Directory of blood banks with inventory and contact information",
+        "sections": ["Bank Directory", "Inventory Status", "Location Map", "Contact Info"],
+        "content_notes": "Searchable directory of blood banks, real-time blood unit inventory by type, interactive map showing bank locations, contact details and operating hours, distance calculator from user's location",
+        "data_needs": ["/api/blood-banks", "/api/blood-banks/inventory", "/api/blood-banks/locations"],
+        "is_protected": false
+      },
+      {
+        "page_name": "User Dashboard",
+        "route": "/dashboard",
+        "show_in_nav": false,
+        "nav_order": 0,
+        "purpose": "Personal dashboard for donors to manage their profile and track donations",
+        "sections": ["Profile Overview", "Donation History", "Upcoming Appointments", "Badges/Rewards", "Settings"],
+        "content_notes": "User profile with donation statistics, timeline of past donations with dates and locations, upcoming donation appointments with reminders, achievement badges for milestones, account settings and preferences",
+        "data_needs": ["/api/users/profile", "/api/donations/history", "/api/appointments", "/api/badges"],
+        "is_protected": true
+      },
+      {
+        "page_name": "About Us",
+        "route": "/about",
+        "show_in_nav": true,
+        "nav_order": 6,
+        "purpose": "Information about the organization's mission and impact",
+        "sections": ["Mission", "Vision", "Team", "Impact Statistics", "Partners"],
+        "content_notes": "Mission statement about saving lives through blood donation, vision for a world without blood shortages, team member profiles with photos, impact metrics and success stories, partner organizations and hospitals",
+        "data_needs": ["/api/about/team", "/api/statistics/impact"],
+        "is_protected": false
+      },
+      {
+        "page_name": "Contact Us",
+        "route": "/contact",
+        "show_in_nav": true,
+        "nav_order": 7,
+        "purpose": "Contact information and support form for users",
+        "sections": ["Contact Form", "Support Information", "Office Locations", "FAQ"],
+        "content_notes": "Contact form with category selection, office addresses with maps, emergency contact numbers, frequently asked questions section, support ticket system integration",
+        "data_needs": ["/api/contact/submit", "/api/faq"],
+        "is_protected": false
+      }
+    ],
+    "navigation": {
+      "type": "header",
+      "position": "sticky",
+      "style": "horizontal",
+      "has_logo": true,
+      "has_search": true,
+      "extra_items": ["Login", "Dashboard"]
+    },
+    "theme": {
+      "design_dna": "GLASSMORPHISM",
+      "color_scheme": "light",
+      "primary_color": "#DC2626",
+      "secondary_color": "#EF4444",
+      "accent_color": "#F59E0B",
+      "font_family": "Inter",
+      "font_type": "sans",
+      "border_radius": "lg",
+      "shadow_style": "soft",
+      "animation_style": "moderate",
+      "interaction_style": "subtle"
+    },
+    "components": [
+      {
+        "component_name": "BloodTypeSelector",
+        "type": "shared",
+        "used_on": ["Donor Registration", "Blood Requests", "Find Donors"],
+        "purpose": "Interactive blood type selection with compatibility indicators",
+        "props": ["selectedType", "onTypeChange", "showCompatibility"]
+      },
+      {
+        "component_name": "RequestCard",
+        "type": "shared",
+        "used_on": ["Home", "Blood Requests"],
+        "purpose": "Display blood request information in card format",
+        "props": ["request", "isEmergency", "onRespond"]
+      },
+      {
+        "component_name": "DonorCard",
+        "type": "shared",
+        "used_on": ["Find Donors", "User Dashboard"],
+        "purpose": "Display donor information with contact options",
+        "props": ["donor", "showContact", "showAvailability"]
+      },
+      {
+        "component_name": "MapView",
+        "type": "shared",
+        "used_on": ["Find Donors", "Blood Banks"],
+        "purpose": "Interactive map showing locations of donors or blood banks",
+        "props": ["locations", "type", "onLocationClick"]
+      },
+      {
+        "component_name": "StatisticsCounter",
+        "type": "shared",
+        "used_on": ["Home", "About Us"],
+        "purpose": "Animated counter for displaying statistics",
+        "props": ["value", "label", "duration"]
+      },
+      {
+        "component_name": "EmergencyAlert",
+        "type": "shared",
+        "used_on": ["Home", "Blood Requests"],
+        "purpose": "Highlight urgent blood requests with visual indicators",
+        "props": ["request", "countdown", "urgencyLevel"]
+      },
+      {
+        "component_name": "AppointmentCalendar",
+        "type": "page-specific",
+        "used_on": ["User Dashboard"],
+        "purpose": "Calendar component for managing donation appointments",
+        "props": ["appointments", "onSchedule", "onCancel"]
+      },
+      {
+        "component_name": "BadgeDisplay",
+        "type": "page-specific",
+        "used_on": ["User Dashboard"],
+        "purpose": "Show achievement badges earned by donors",
+        "props": ["badges", "progress", "onShare"]
+      }
+    ],
+    "layout": {
+      "has_header": true,
+      "has_footer": true,
+      "has_sidebar": false,
+      "max_width": "container",
+      "spacing": "normal",
+      "footer_links": ["Privacy Policy", "Terms of Service", "Donor Guidelines", "Hospital Partners", "Support"]
+    }
+  },
+  "backend": {
+    "requires_backend": true,
+    "apis": [
+      {
+        "endpoint": "/api/statistics",
+        "method": "GET",
+        "purpose": "Get platform statistics for homepage display",
+        "request_body": {},
+        "response": {
+          "totalDonors": "number",
+          "totalRequests": "number",
+          "successfulDonations": "number",
+          "livesSaved": "number"
+        },
+        "auth": false,
+        "used_by": ["Home"]
+      },
+      {
+        "endpoint": "/api/requests/featured",
+        "method": "GET",
+        "purpose": "Get featured blood requests for homepage",
+        "request_body": {},
+        "response": {
+          "requests": "array",
+          "urgency": "string",
+          "patientName": "string",
+          "bloodType": "string",
+          "location": "string"
+        },
+        "auth": false,
+        "used_by": ["Home"]
+      },
+      {
+        "endpoint": "/api/donors/register",
+        "method": "POST",
+        "purpose": "Register a new blood donor",
+        "request_body": {
+          "name": "string",
+          "email": "string",
+          "phone": "string",
+          "bloodType": "string",
+          "dateOfBirth": "date",
+          "location": "object",
+          "medicalHistory": "object",
+          "availability": "array"
+        },
+        "response": {
+          "donorId": "string",
+          "status": "string",
+          "message": "string"
+        },
+        "auth": false,
+        "used_by": ["Donor Registration"]
+      },
+      {
+        "endpoint": "/api/donors/search",
+        "method": "GET",
+        "purpose": "Search for donors by blood type and location",
+        "request_body": {},
+        "response": {
+          "donors": "array",
+          "bloodType": "string",
+          "location": "string",
+          "distance": "number"
+        },
+        "auth": false,
+        "used_by": ["Find Donors"]
+      },
+      {
+        "endpoint": "/api/requests/create",
+        "method": "POST",
+        "purpose": "Create a new blood request",
+        "request_body": {
+          "patientName": "string",
+          "hospital": "string",
+          "bloodType": "string",
+          "unitsNeeded": "number",
+          "urgency": "string",
+          "contactInfo": "object",
+          "deadline": "date"
+        },
+        "response": {
+          "requestId": "string",
+          "status": "string",
+          "createdAt": "date"
+        },
+        "auth": true,
+        "used_by": ["Blood Requests"]
+      },
+      {
+        "endpoint": "/api/requests/active",
+        "method": "GET",
+        "purpose": "Get all active blood requests",
+        "request_body": {},
+        "response": {
+          "requests": "array",
+          "total": "number",
+          "emergency": "array"
+        },
+        "auth": false,
+        "used_by": ["Blood Requests"]
+      },
+      {
+        "endpoint": "/api/blood-banks",
+        "method": "GET",
+        "purpose": "Get list of blood banks",
+        "request_body": {},
+        "response": {
+          "banks": "array",
+          "location": "object",
+          "contact": "object"
+        },
+        "auth": false,
+        "used_by": ["Blood Banks"]
+      },
+      {
+        "endpoint": "/api/blood-banks/inventory",
+        "method": "GET",
+        "purpose": "Get blood bank inventory",
+        "request_body": {},
+        "response": {
+          "inventory": "object",
+          "bloodTypes": "object",
+          "lastUpdated": "date"
+        },
+        "auth": false,
+        "used_by": ["Blood Banks"]
+      },
+      {
+        "endpoint": "/api/users/profile",
+        "method": "GET",
+        "purpose": "Get user profile information",
+        "request_body": {},
+        "response": {
+          "userId": "string",
+          "profile": "object",
+          "stats": "object"
+        },
+        "auth": true,
+        "used_by": ["User Dashboard"]
+      },
+      {
+        "endpoint": "/api/donations/history",
+        "method": "GET",
+        "purpose": "Get user's donation history",
+        "request_body": {},
+        "response": {
+          "donations": "array",
+          "total": "number",
+          "impact": "object"
+        },
+        "auth": true,
+        "used_by": ["User Dashboard"]
+      },
+      {
+        "endpoint": "/api/contact/submit",
+        "method": "POST",
+        "purpose": "Submit contact form",
+        "request_body": {
+          "name": "string",
+          "email": "string",
+          "category": "string",
+          "message": "string"
+        },
+        "response": {
+          "ticketId": "string",
+          "status": "string"
+        },
+        "auth": false,
+        "used_by": ["Contact Us"]
+      }
+    ],
+    "database": {
+      "models": [
+        {
+          "model_name": "Users",
+          "fields": {
+            "id": "UUID PRIMARY KEY",
+            "email": "VARCHAR(255) UNIQUE NOT NULL",
+            "password": "VARCHAR(255)",
+            "userType": "ENUM('donor', 'recipient', 'hospital')",
+            "createdAt": "TIMESTAMP",
+            "updatedAt": "TIMESTAMP"
+          },
+          "relationships": ["Users hasOne DonorProfile", "Users hasMany BloodRequests"],
+          "indexes": ["email", "userType"]
+        },
+        {
+          "model_name": "DonorProfile",
+          "fields": {
+            "id": "UUID PRIMARY KEY",
+            "userId": "UUID FOREIGN KEY",
+            "name": "VARCHAR(255) NOT NULL",
+            "bloodType": "VARCHAR(3) NOT NULL",
+            "dateOfBirth": "DATE",
+            "phone": "VARCHAR(20)",
+            "location": "JSONB",
+            "medicalHistory": "JSONB",
+            "availability": "JSONB",
+            "isActive": "BOOLEAN DEFAULT true",
+            "createdAt": "TIMESTAMP"
+          },
+          "relationships": ["DonorProfile belongsTo Users", "DonorProfile hasMany Donations"],
+          "indexes": ["bloodType", "location", "isActive"]
+        },
+        {
+          "model_name": "BloodRequests",
+          "fields": {
+            "id": "UUID PRIMARY KEY",
+            "requesterId": "UUID FOREIGN KEY",
+            "patientName": "VARCHAR(255) NOT NULL",
+            "bloodType": "VARCHAR(3) NOT NULL",
+            "unitsNeeded": "INTEGER NOT NULL",
+            "urgency": "ENUM('low', 'medium', 'high', 'critical')",
+            "hospital": "JSONB",
+            "contactInfo": "JSONB",
+            "deadline": "TIMESTAMP",
+            "status": "ENUM('active', 'fulfilled', 'expired')",
+            "createdAt": "TIMESTAMP",
+            "updatedAt": "TIMESTAMP"
+          },
+          "relationships": ["BloodRequests belongsTo Users", "BloodRequests hasMany DonationResponses"],
+          "indexes": ["bloodType", "urgency", "status", "deadline"]
+        },
+        {
+          "model_name": "BloodBanks",
+          "fields": {
+            "id": "UUID PRIMARY KEY",
+            "name": "VARCHAR(255) NOT NULL",
+            "location": "JSONB",
+            "contactInfo": "JSONB",
+            "inventory": "JSONB",
+            "operatingHours": "JSONB",
+            "services": "JSONB",
+            "isVerified": "BOOLEAN DEFAULT false",
+            "createdAt": "TIMESTAMP"
+          },
+          "relationships": ["BloodBanks hasMany InventoryUpdates"],
+          "indexes": ["location", "isVerified"]
+        },
+        {
+          "model_name": "Donations",
+          "fields": {
+            "id": "UUID PRIMARY KEY",
+            "donorId": "UUID FOREIGN KEY",
+            "requestId": "UUID FOREIGN KEY",
+            "bloodBankId": "UUID FOREIGN KEY",
+            "donationDate": "TIMESTAMP",
+            "unitsDonated": "INTEGER",
+            "status": "ENUM('scheduled', 'completed', 'cancelled')",
+            "notes": "TEXT",
+            "createdAt": "TIMESTAMP"
+          },
+          "relationships": ["Donations belongsTo DonorProfile", "Donations belongsTo BloodRequests"],
+          "indexes": ["donorId", "donationDate", "status"]
+        }
+      ]
+    },
+    "authentication": {
+      "required": true,
+      "type": "jwt",
+      "providers": ["email"],
+      "protected_apis": ["/api/requests/create", "/api/users/profile", "/api/donations/history", "/api/appointments"]
+    },
+    "external_apis": [
+      {
+        "name": "Google Maps",
+        "purpose": "Location services for donor search and blood bank mapping",
+        "required": true
+      },
+      {
+        "name": "SendGrid",
+        "purpose": "Email notifications for donation requests and appointment reminders",
+        "required": true
+      },
+      {
+        "name": "Twilio",
+        "purpose": "SMS alerts for emergency blood requests",
+        "required": false
+      }
+    ],
+    "file_storage": {
+      "required": true,
+      "types": ["images"],
+      "max_size": "5MB"
+    }
+  },
+  "technical_specs": {
+    "frontend": {
+      "framework": "React",
+      "routing": "react-router-dom",
+      "styling": "Tailwind CSS",
+      "state_management": "React Context",
+      "animation": "Framer Motion",
+      "dependencies": [
+        "react@^18.2.0",
+        "react-dom@^18.2.0",
+        "react-router-dom@^6.15.0",
+        "framer-motion",
+        "lucide-react",
+        "clsx",
+        "tailwind-merge",
+        "react-hook-form",
+        "react-query",
+        "axios"
+      ]
+    },
+    "backend": {
+      "framework": "Standard Library",
+      "database": "PostgreSQL",
+      "orm": "GORM",
+      "auth": "JWT",
+      "dependencies": [
+        "github.com/gorilla/mux",
+        "github.com/golang-jwt/jwt/v5",
+        "gorm.io/gorm",
+        "gorm.io/driver/postgres",
+        "github.com/joho/godotenv",
+        "golang.org/x/crypto/bcrypt",
+        "github.com/lib/pq",
+        "github.com/sendgrid/sendgrid-go"
+      ]
+    }
+  }
+}

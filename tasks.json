@@ -1,0 +1,433 @@
+{
+  "version": "1.0",
+  "generated_at": "2026-02-18T13:27:33.986382367Z",
+  "total_tasks": 33,
+  "completed_tasks": 9,
+  "failed_tasks": 0,
+  "status": "in_progress",
+  "tasks": [
+    {
+      "id": "task_001",
+      "category": "database",
+      "type": "model",
+      "title": "Users Model",
+      "description": "Define the Users model with fields: id (UUID PRIMARY KEY), email (VARCHAR(255) UNIQUE NOT NULL), password (VARCHAR(255)), userType (ENUM('donor', 'recipient', 'hospital')), createdAt (TIMESTAMP), updatedAt (TIMESTAMP). Add indexes on email and userType. Define relationships: Users hasOne DonorProfile, Users hasMany BloodRequests.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "backend/models/User.go"
+    },
+    {
+      "id": "task_002",
+      "category": "database",
+      "type": "model",
+      "title": "DonorProfile Model",
+      "description": "Define the DonorProfile model with fields: id (UUID PRIMARY KEY), userId (UUID FOREIGN KEY), name (VARCHAR(255) NOT NULL), dateOfBirth (DATE), bloodType (VARCHAR(3) NOT NULL), phone (VARCHAR(20)), location (JSONB), medicalHistory (JSONB), availability (JSONB), isActive (BOOLEAN DEFAULT true), createdAt (TIMESTAMP). Add indexes on bloodType, location, and isActive. Define relationships: DonorProfile belongsTo Users, DonorProfile hasMany Donations.",
+      "status": "pending",
+      "dependencies": [
+        "task_001"
+      ],
+      "file_path": "backend/models/DonorProfile.go"
+    },
+    {
+      "id": "task_003",
+      "category": "database",
+      "type": "model",
+      "title": "BloodRequests Model",
+      "description": "Define the BloodRequests model with fields: id (UUID PRIMARY KEY), requesterId (UUID FOREIGN KEY), patientName (VARCHAR(255) NOT NULL), bloodType (VARCHAR(3) NOT NULL), unitsNeeded (INTEGER NOT NULL), urgency (ENUM('low', 'medium', 'high', 'critical')), deadline (TIMESTAMP), hospital (JSONB), contactInfo (JSONB), status (ENUM('active', 'fulfilled', 'expired')), createdAt (TIMESTAMP), updatedAt (TIMESTAMP). Add indexes on bloodType, urgency, status, and deadline. Define relationships: BloodRequests belongsTo Users, BloodRequests hasMany DonationResponses.",
+      "status": "pending",
+      "dependencies": [
+        "task_001"
+      ],
+      "file_path": "backend/models/BloodRequest.go"
+    },
+    {
+      "id": "task_004",
+      "category": "database",
+      "type": "model",
+      "title": "BloodBanks Model",
+      "description": "Define the BloodBanks model with fields: id (UUID PRIMARY KEY), name (VARCHAR(255) NOT NULL), location (JSONB), contactInfo (JSONB), inventory (JSONB), operatingHours (JSONB), services (JSONB), isVerified (BOOLEAN DEFAULT false), createdAt (TIMESTAMP). Add indexes on location and isVerified. Define relationships: BloodBanks hasMany InventoryUpdates.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "backend/models/BloodBank.go"
+    },
+    {
+      "id": "task_005",
+      "category": "database",
+      "type": "model",
+      "title": "Donations Model",
+      "description": "Define the Donations model with fields: id (UUID PRIMARY KEY), donorId (UUID FOREIGN KEY), requestId (UUID FOREIGN KEY), bloodBankId (UUID FOREIGN KEY), donationDate (TIMESTAMP), unitsDonated (INTEGER), status (ENUM('scheduled', 'completed', 'cancelled')), notes (TEXT), createdAt (TIMESTAMP). Add indexes on donorId, donationDate, and status. Define relationships: Donations belongsTo DonorProfile, Donations belongsTo BloodRequests.",
+      "status": "pending",
+      "dependencies": [
+        "task_002",
+        "task_003",
+        "task_004"
+      ],
+      "file_path": "backend/models/Donation.go"
+    },
+    {
+      "id": "task_006",
+      "category": "backend",
+      "type": "api",
+      "title": "GET /api/statistics",
+      "description": "Implement GET /api/statistics endpoint to return platform statistics: livesSaved (number), successfulDonations (number), totalDonors (number), totalRequests (number). No authentication required. Used by Home page.",
+      "status": "pending",
+      "dependencies": [
+        "task_001",
+        "task_003",
+        "task_005"
+      ],
+      "file_path": "backend/controllers/statistics.go"
+    },
+    {
+      "id": "task_007",
+      "category": "backend",
+      "type": "api",
+      "title": "GET /api/requests/featured",
+      "description": "Implement GET /api/requests/featured endpoint to return featured blood requests for homepage. Response includes bloodType, location, patientName, requests array, and urgency. No authentication required. Used by Home page.",
+      "status": "pending",
+      "dependencies": [
+        "task_003"
+      ],
+      "file_path": "backend/controllers/featuredRequests.go"
+    },
+    {
+      "id": "task_008",
+      "category": "backend",
+      "type": "api",
+      "title": "POST /api/donors/register",
+      "description": "Implement POST /api/donors/register endpoint to register new blood donor. Accepts availability (array), bloodType (string), dateOfBirth (date), email (string), location (object), medicalHistory (object), name (string), phone (string). Returns donorId, message, and status. No authentication required. Used by Donor Registration page.",
+      "status": "pending",
+      "dependencies": [
+        "task_001",
+        "task_002"
+      ],
+      "file_path": "backend/controllers/donorRegistration.go"
+    },
+    {
+      "id": "task_009",
+      "category": "backend",
+      "type": "api",
+      "title": "GET /api/donors/search",
+      "description": "Implement GET /api/donors/search endpoint to search donors by blood type and location. Response includes bloodType, distance, donors array, and location. No authentication required. Used by Find Donors page.",
+      "status": "pending",
+      "dependencies": [
+        "task_002"
+      ],
+      "file_path": "backend/controllers/donorSearch.go"
+    },
+    {
+      "id": "task_010",
+      "category": "backend",
+      "type": "api",
+      "title": "POST /api/requests/create",
+      "description": "Implement POST /api/requests/create endpoint to create new blood request. Accepts bloodType (string), contactInfo (object), deadline (date), hospital (string), patientName (string), unitsNeeded (number), urgency (string). Returns createdAt, requestId, and status. Requires authentication. Used by Blood Requests page.",
+      "status": "pending",
+      "dependencies": [
+        "task_003"
+      ],
+      "file_path": "backend/controllers/createRequest.go"
+    },
+    {
+      "id": "task_011",
+      "category": "backend",
+      "type": "api",
+      "title": "GET /api/requests/active",
+      "description": "Implement GET /api/requests/active endpoint to get all active blood requests. Response includes emergency array, requests array, and total. No authentication required. Used by Blood Requests page.",
+      "status": "pending",
+      "dependencies": [
+        "task_003"
+      ],
+      "file_path": "backend/controllers/activeRequests.go"
+    },
+    {
+      "id": "task_012",
+      "category": "backend",
+      "type": "api",
+      "title": "GET /api/blood-banks",
+      "description": "Implement GET /api/blood-banks endpoint to get list of blood banks. Response includes banks array, contact object, and location object. No authentication required. Used by Blood Banks page.",
+      "status": "pending",
+      "dependencies": [
+        "task_004"
+      ],
+      "file_path": "backend/controllers/bloodBanks.go"
+    },
+    {
+      "id": "task_013",
+      "category": "backend",
+      "type": "api",
+      "title": "GET /api/blood-banks/inventory",
+      "description": "Implement GET /api/blood-banks/inventory endpoint to get blood bank inventory. Response includes bloodTypes (object), inventory (object), and lastUpdated (date). No authentication required. Used by Blood Banks page.",
+      "status": "pending",
+      "dependencies": [
+        "task_004"
+      ],
+      "file_path": "backend/controllers/bankInventory.go"
+    },
+    {
+      "id": "task_014",
+      "category": "backend",
+      "type": "api",
+      "title": "GET /api/users/profile",
+      "description": "Implement GET /api/users/profile endpoint to get user profile information. Response includes profile (object), stats (object), and userId (string). Requires authentication. Used by User Dashboard page.",
+      "status": "pending",
+      "dependencies": [
+        "task_001",
+        "task_002"
+      ],
+      "file_path": "backend/controllers/userProfile.go"
+    },
+    {
+      "id": "task_015",
+      "category": "backend",
+      "type": "api",
+      "title": "GET /api/donations/history",
+      "description": "Implement GET /api/donations/history endpoint to get user's donation history. Response includes donations array, impact (object), and total (number). Requires authentication. Used by User Dashboard page.",
+      "status": "pending",
+      "dependencies": [
+        "task_005"
+      ],
+      "file_path": "backend/controllers/donationHistory.go"
+    },
+    {
+      "id": "task_016",
+      "category": "backend",
+      "type": "api",
+      "title": "POST /api/contact/submit",
+      "description": "Implement POST /api/contact/submit endpoint to submit contact form. Accepts category (string), email (string), message (string), name (string). Returns status and ticketId. No authentication required. Used by Contact Us page.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "backend/controllers/contactSubmit.go"
+    },
+    {
+      "id": "task_017",
+      "category": "frontend",
+      "type": "component",
+      "title": "BloodTypeSelector Component",
+      "description": "Create reusable BloodTypeSelector component with props: selectedType, onTypeChange, showCompatibility. Used on Donor Registration, Blood Requests, and Find Donors pages. Include interactive blood type selection with compatibility indicators.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "frontend/src/components/BloodTypeSelector.jsx"
+    },
+    {
+      "id": "task_018",
+      "category": "frontend",
+      "type": "component",
+      "title": "RequestCard Component",
+      "description": "Create reusable RequestCard component with props: request, isEmergency, onRespond. Used on Home and Blood Requests pages to display blood request information in card format.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "frontend/src/components/RequestCard.jsx"
+    },
+    {
+      "id": "task_019",
+      "category": "frontend",
+      "type": "component",
+      "title": "DonorCard Component",
+      "description": "Create reusable DonorCard component with props: donor, showContact, showAvailability. Used on Find Donors and User Dashboard pages to display donor information with contact options.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "frontend/src/components/DonorCard.jsx"
+    },
+    {
+      "id": "task_020",
+      "category": "frontend",
+      "type": "component",
+      "title": "MapView Component",
+      "description": "Create reusable MapView component with props: locations, type, onLocationClick. Used on Find Donors and Blood Banks pages to show interactive map with donor or blood bank locations.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "frontend/src/components/MapView.jsx"
+    },
+    {
+      "id": "task_021",
+      "category": "frontend",
+      "type": "component",
+      "title": "StatisticsCounter Component",
+      "description": "Create reusable StatisticsCounter component with props: value, label, duration. Used on Home and About Us pages to display animated statistics counters.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "frontend/src/components/StatisticsCounter.jsx"
+    },
+    {
+      "id": "task_022",
+      "category": "frontend",
+      "type": "component",
+      "title": "EmergencyAlert Component",
+      "description": "Create reusable EmergencyAlert component with props: request, countdown, urgencyLevel. Used on Home and Blood Requests pages to highlight urgent blood requests with visual indicators.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "frontend/src/components/EmergencyAlert.jsx"
+    },
+    {
+      "id": "task_023",
+      "category": "frontend",
+      "type": "component",
+      "title": "AppointmentCalendar Component",
+      "description": "Create page-specific AppointmentCalendar component with props: appointments, onSchedule, onCancel. Used only on User Dashboard page for managing donation appointments.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "frontend/src/components/AppointmentCalendar.jsx"
+    },
+    {
+      "id": "task_024",
+      "category": "frontend",
+      "type": "component",
+      "title": "BadgeDisplay Component",
+      "description": "Create page-specific BadgeDisplay component with props: badges, progress, onShare. Used only on User Dashboard page to show achievement badges earned by donors.",
+      "status": "pending",
+      "dependencies": [],
+      "file_path": "frontend/src/components/BadgeDisplay.jsx"
+    },
+    {
+      "id": "task_025",
+      "category": "frontend",
+      "type": "page",
+      "title": "Home Page",
+      "description": "Create Home page component at route '/'. Include Hero section with compelling headline, Statistics section with animated counters, Featured Requests carousel with patient details, Testimonials section with photos, and CTA buttons for donor registration and blood requests. Uses /api/statistics, /api/requests/featured, /api/testimonials. Not protected. Depends on StatisticsCounter, RequestCard, EmergencyAlert components.",
+      "status": "completed",
+      "dependencies": [
+        "task_006",
+        "task_007",
+        "task_021",
+        "task_018",
+        "task_022"
+      ],
+      "file_path": "frontend/src/pages/Home.jsx",
+      "started_at": "2026-02-18T13:27:37.062913092Z",
+      "completed_at": "2026-02-18T13:28:20.284986197Z"
+    },
+    {
+      "id": "task_026",
+      "category": "frontend",
+      "type": "page",
+      "title": "Donor Registration Page",
+      "description": "Create Donor Registration page component at route '/register-donor'. Include multi-step form with personal details, blood type selection, medical history questionnaire, location preferences, availability calendar, emergency contact information, and consent forms. Uses /api/donors/register, /api/blood-types, /api/locations. Not protected. Depends on BloodTypeSelector component.",
+      "status": "completed",
+      "dependencies": [
+        "task_008",
+        "task_017"
+      ],
+      "file_path": "frontend/src/pages/DonorRegistration.jsx",
+      "started_at": "2026-02-18T13:28:20.407920708Z",
+      "completed_at": "2026-02-18T13:29:12.984968507Z"
+    },
+    {
+      "id": "task_027",
+      "category": "frontend",
+      "type": "page",
+      "title": "Find Donors Page",
+      "description": "Create Find Donors page component at route '/find-donors'. Include advanced search with blood type filter, location-based search with radius selection, list view of matching donors with basic info, map integration showing donor locations, and blood compatibility chart. Uses /api/donors/search, /api/donors/list, /api/locations. Not protected. Depends on BloodTypeSelector, DonorCard, MapView components.",
+      "status": "completed",
+      "dependencies": [
+        "task_009",
+        "task_017",
+        "task_019",
+        "task_020"
+      ],
+      "file_path": "frontend/src/pages/FindDonors.jsx",
+      "started_at": "2026-02-18T13:29:13.091835258Z",
+      "completed_at": "2026-02-18T13:30:06.303872066Z"
+    },
+    {
+      "id": "task_028",
+      "category": "frontend",
+      "type": "page",
+      "title": "Blood Requests Page",
+      "description": "Create Blood Requests page component at route '/blood-requests'. Include form to post new blood requests with patient details, hospital information, required blood type and units, urgency level, list of active requests with filters, emergency requests highlighted with special indicators, and real-time status updates. Uses /api/requests, /api/requests/create, /api/requests/active, /api/requests/emergency. Protected for creating requests. Depends on BloodTypeSelector, RequestCard, EmergencyAlert components.",
+      "status": "completed",
+      "dependencies": [
+        "task_010",
+        "task_011",
+        "task_017",
+        "task_018",
+        "task_022"
+      ],
+      "file_path": "frontend/src/pages/BloodRequests.jsx",
+      "started_at": "2026-02-18T13:30:06.408989704Z",
+      "completed_at": "2026-02-18T13:31:00.494937087Z"
+    },
+    {
+      "id": "task_029",
+      "category": "frontend",
+      "type": "page",
+      "title": "Blood Banks Page",
+      "description": "Create Blood Banks page component at route '/blood-banks'. Include searchable directory of blood banks, real-time blood unit inventory by type, interactive map showing bank locations, contact details and operating hours, and distance calculator from user's location. Uses /api/blood-banks, /api/blood-banks/inventory, /api/blood-banks/locations. Not protected. Depends on MapView component.",
+      "status": "completed",
+      "dependencies": [
+        "task_012",
+        "task_013",
+        "task_020"
+      ],
+      "file_path": "frontend/src/pages/BloodBanks.jsx",
+      "started_at": "2026-02-18T13:31:00.599595138Z",
+      "completed_at": "2026-02-18T13:31:46.107940699Z"
+    },
+    {
+      "id": "task_030",
+      "category": "frontend",
+      "type": "page",
+      "title": "User Dashboard Page",
+      "description": "Create User Dashboard page component at route '/dashboard'. Include user profile with donation statistics, timeline of past donations with dates and locations, upcoming donation appointments with reminders, achievement badges for milestones, and account settings and preferences. Uses /api/users/profile, /api/donations/history, /api/appointments, /api/badges. Protected. Depends on DonorCard, AppointmentCalendar, BadgeDisplay components.",
+      "status": "completed",
+      "dependencies": [
+        "task_014",
+        "task_015",
+        "task_019",
+        "task_023",
+        "task_024"
+      ],
+      "file_path": "frontend/src/pages/UserDashboard.jsx",
+      "started_at": "2026-02-18T13:31:46.222994646Z",
+      "completed_at": "2026-02-18T13:32:34.404048581Z"
+    },
+    {
+      "id": "task_031",
+      "category": "frontend",
+      "type": "page",
+      "title": "About Us Page",
+      "description": "Create About Us page component at route '/about'. Include mission statement about saving lives through blood donation, vision for a world without blood shortages, team member profiles with photos, impact metrics and success stories, and partner organizations and hospitals. Uses /api/about/team, /api/statistics/impact. Not protected. Depends on StatisticsCounter component.",
+      "status": "completed",
+      "dependencies": [
+        "task_021"
+      ],
+      "file_path": "frontend/src/pages/AboutUs.jsx",
+      "started_at": "2026-02-18T13:32:34.51605479Z",
+      "completed_at": "2026-02-18T13:33:25.554866876Z"
+    },
+    {
+      "id": "task_032",
+      "category": "frontend",
+      "type": "page",
+      "title": "Contact Us Page",
+      "description": "Create Contact Us page component at route '/contact'. Include contact form with category selection, office addresses with maps, emergency contact numbers, frequently asked questions section, and support ticket system integration. Uses /api/contact/submit, /api/faq. Not protected.",
+      "status": "completed",
+      "dependencies": [
+        "task_016"
+      ],
+      "file_path": "frontend/src/pages/ContactUs.jsx",
+      "started_at": "2026-02-18T13:33:25.704726624Z",
+      "completed_at": "2026-02-18T13:34:12.846698705Z"
+    },
+    {
+      "id": "task_033",
+      "category": "frontend",
+      "type": "page",
+      "title": "App.jsx",
+      "description": "Create main App.jsx component with full system context. Configure routing for all pages: Home ('/'), Donor Registration ('/register-donor'), Find Donors ('/find-donors'), Blood Requests ('/blood-requests'), Blood Banks ('/blood-banks'), User Dashboard ('/dashboard'), About Us ('/about'), Contact Us ('/contact'). Include navigation with sticky header, search functionality, and authentication context. Integrate all API endpoints: /api/statistics, /api/requests/featured, /api/donors/register, /api/donors/search, /api/requests/create, /api/requests/active, /api/blood-banks, /api/blood-banks/inventory, /api/users/profile, /api/donations/history, /api/contact/submit. Use database models: Users, DonorProfile, BloodRequests, BloodBanks, Donations. Apply glassmorphism theme with primary color #DC2626, secondary #EF4444, accent #F59E0B, using Inter font family.",
+      "status": "completed",
+      "dependencies": [
+        "task_025",
+        "task_026",
+        "task_027",
+        "task_028",
+        "task_029",
+        "task_030",
+        "task_031",
+        "task_032"
+      ],
+      "file_path": "frontend/src/App.jsx",
+      "started_at": "2026-02-18T13:34:13.008375972Z",
+      "completed_at": "2026-02-18T13:34:17.127044905Z"
+    }
+  ]
+}
